@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NVIDIA Image Display</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: #121212;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Wave particles */
+        .wave-particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        /* Spiral elements */
+        .spiral {
+            position: absolute;
+            pointer-events: none;
+        }
+
+        .spiral-dot {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .image-container {
+            width: 500px;
+            height: 500px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            background: linear-gradient(45deg, #1a1a2e, #16213e, #0f3460, #533483, #2d1b69, #1a1a2e);
+            background-size: 300% 300%;
+            animation: gradientAnimation 8s ease infinite;
+            position: relative;
+            z-index: 10;
+            overflow: hidden;
+        }
+
+        .centered-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            background-color: rgba(30, 30, 46, 0.9);
+            padding: 10px;
+            border-radius: 4px;
+            border: 5px solid;
+            border-image: linear-gradient(45deg, #e94560, #0f3460, #533483, #e94560) 1;
+            animation: borderAnimation 4s ease infinite;
+        }
+
+        /* Congratulation text */
+        .congrats-container {
+            position: absolute;
+            top: 40px;
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            z-index: 20;
+        }
+
+        .congrats-text {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-align: center;
+            background: linear-gradient(45deg, #62ff54, #4bc7f8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            background-size: 300% 300%;
+            animation: textGradient 2s ease infinite;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .congrats-text:hover {
+            transform: scale(1.1);
+        }
+
+        /* New text effects - typing animation */
+        .typing-animation::after {
+            content: "|";
+            animation: blink 1s infinite;
+            color: #62ff54;
+        }
+
+        /* Shooting stars */
+        .shooting-star {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, white, transparent);
+            transform-origin: left center;
+            opacity: 0;
+        }
+
+        /* Additional effects */
+        .floating-orb {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .pulsing-circle {
+            position: absolute;
+            border: 1px solid;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        @keyframes gradientAnimation {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        @keyframes borderAnimation {
+            0% {
+                border-image-source: linear-gradient(45deg, #e94560, #0f3460);
+            }
+            25% {
+                border-image-source: linear-gradient(45deg, #533483, #1a1a2e);
+            }
+            50% {
+                border-image-source: linear-gradient(45deg, #0f3460, #e94560);
+            }
+            75% {
+                border-image-source: linear-gradient(45deg, #1a1a2e, #533483);
+            }
+            100% {
+                border-image-source: linear-gradient(45deg, #0f3460, #e94560);
+            }
+        }
+
+        @keyframes textGradient {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* New animations */
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes rainbow {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(20px); }
+            50% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-20px); }
+        }
+
+        /* Wave particle animation */
+        @keyframes waveMotion {
+            0% {
+                transform: translate(0, 0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty));
+                opacity: 0;
+            }
+        }
+
+        /* Spiral animation */
+        @keyframes spiralRotate {
+            0% {
+                transform: rotate(0deg) scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: rotate(1080deg) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* Shooting star animation */
+        @keyframes shoot {
+            0% {
+                width: 0;
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                width: var(--length);
+                opacity: 0;
+            }
+        }
+
+        /* Floating orb animation */
+        @keyframes float {
+            0% {
+                transform: translate(0, 0);
+                opacity: 0;
+            }
+            50% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty));
+                opacity: 0;
+            }
+        }
+
+        /* Pulsing circle animation */
+        @keyframes pulse {
+            0% {
+                transform: translate(-50%, -50%) scale(0.5);
+                opacity: 0.7;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .image-container {
+                width: 90vw;
+                height: 90vw;
+            }
+            
+            .congrats-text {
+                font-size: 1.5rem;
+            }
+            
+            .congrats-container {
+                top: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="congrats-container">
+        <div class="congrats-text" id="congratsText">Congratulations!</div>
+    </div>
+    
+    <div class="image-container">
+        <img class="centered-image" src="images5/2.png" alt="NVIDIA Image">
+    </div>
+
+    <script>
+        // Expanded color palette
+        const colorPalette = [
+            '#FF0000', // Red
+            '#00FF00', // Green
+            '#0000FF', // Blue
+            '#FFFF00', // Yellow
+            '#FFA500', // Orange
+            '#FFC0CB', // Pink
+            '#800080', // Purple
+            '#00FFFF', // Cyan
+            '#FF00FF', // Magenta
+            '#FF6347', // Tomato
+            '#32CD32', // LimeGreen
+            '#1E90FF', // DodgerBlue
+            '#FFD700', // Gold
+            '#FF69B4', // HotPink
+            '#20B2AA', // LightSeaGreen
+            '#FF4500', // OrangeRed
+            '#9370DB', // MediumPurple
+            '#3CB371', // MediumSeaGreen
+            '#4169E1', // RoyalBlue
+            '#FF1493'  // DeepPink
+        ];
+
+        // Create wave motion particles
+        function createWaveParticles() {
+            const container = document.body;
+            const particleCount = 80;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'wave-particle';
+                
+                // Random starting position at bottom
+                const startX = Math.random() * window.innerWidth;
+                const startY = window.innerHeight;
+                
+                particle.style.left = startX + 'px';
+                particle.style.top = startY + 'px';
+                
+                // Random size
+                const size = 3 + Math.random() * 7;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                
+                // Wave motion parameters
+                const amplitude = 50 + Math.random() * 100;
+                const wavelength = 50 + Math.random() * 100;
+                const distance = -200 - Math.random() * 300;
+                
+                // Calculate end position with wave motion
+                const endX = startX + (Math.random() - 0.5) * 200;
+                const endY = startY + distance;
+                
+                particle.style.setProperty('--tx', (endX - startX) + 'px');
+                particle.style.setProperty('--ty', (endY - startY) + 'px');
+                
+                // Random color from expanded palette
+                const color = colorPalette[Math.floor(Math.random() * colorPalette.length)];
+                particle.style.backgroundColor = color;
+                
+                // Animation
+                const duration = 3 + Math.random() * 4;
+                particle.style.animation = `waveMotion ${duration}s ease-out forwards`;
+                
+                container.appendChild(particle);
+                
+                // Remove after animation
+                setTimeout(() => {
+                    particle.remove();
+                }, duration * 1000);
+            }
+        }
+
+        // Create spiral effects
+        function createSpirals() {
+            const container = document.body;
+            const spiralCount = 6;
+            
+            for (let i = 0; i < spiralCount; i++) {
+                const spiral = document.createElement('div');
+                spiral.className = 'spiral';
+                
+                // Random position
+                const x = Math.random() * window.innerWidth;
+                const y = Math.random() * window.innerHeight;
+                
+                spiral.style.left = x + 'px';
+                spiral.style.top = y + 'px';
+                
+                // Create dots in spiral pattern
+                const dotCount = 40;
+                for (let j = 0; j < dotCount; j++) {
+                    const dot = document.createElement('div');
+                    dot.className = 'spiral-dot';
+                    
+                    // Spiral positioning
+                    const angle = 0.25 * j;
+                    const radius = 2.5 * j;
+                    const dotX = radius * Math.cos(angle);
+                    const dotY = radius * Math.sin(angle);
+                    
+                    dot.style.left = dotX + 'px';
+                    dot.style.top = dotY + 'px';
+                    
+                    // Random color from expanded palette
+                    const color = colorPalette[Math.floor(Math.random() * colorPalette.length)];
+                    dot.style.backgroundColor = color;
+                    
+                    spiral.appendChild(dot);
+                }
+                
+                // Animation
+                const duration = 2.5 + Math.random() * 2;
+                spiral.style.animation = `spiralRotate ${duration}s ease-out forwards`;
+                
+                container.appendChild(spiral);
+                
+                // Remove after animation
+                setTimeout(() => {
+                    spiral.remove();
+                }, duration * 1000);
+            }
+        }
+
+        // Create shooting stars
+        function createShootingStars() {
+            const container = document.body;
+            const starCount = 8;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'shooting-star';
+                
+                // Random starting position at top
+                const startX = Math.random() * window.innerWidth;
+                const startY = -20;
+                
+                star.style.left = startX + 'px';
+                star.style.top = startY + 'px';
+                
+                // Random angle
+                const angle = 15 + Math.random() * 40;
+                star.style.transform = `rotate(${angle}deg)`;
+                
+                // Random length
+                const length = 70 + Math.random() * 120;
+                star.style.setProperty('--length', length + 'px');
+                
+                // Random animation delay
+                const delay = Math.random() * 2.5;
+                star.style.animation = `shoot 1.2s ease-out ${delay}s forwards`;
+                
+                container.appendChild(star);
+                
+                // Remove after animation
+                setTimeout(() => {
+                    star.remove();
+                }, (1.2 + delay) * 1000);
+            }
+        }
+
+        // Create floating orbs
+        function createFloatingOrbs() {
+            const container = document.body;
+            const orbCount = 12;
+            
+            for (let i = 0; i < orbCount; i++) {
+                const orb = document.createElement('div');
+                orb.className = 'floating-orb';
+                
+                // Random starting position
+                const startX = Math.random() * window.innerWidth;
+                const startY = Math.random() * window.innerHeight;
+                
+                orb.style.left = startX + 'px';
+                orb.style.top = startY + 'px';
+                
+                // Random size
+                const size = 8 + Math.random() * 20;
+                orb.style.width = size + 'px';
+                orb.style.height = size + 'px';
+                
+                // Random movement
+                const endX = startX + (Math.random() - 0.5) * 150;
+                const endY = startY + (Math.random() - 0.5) * 150;
+                
+                orb.style.setProperty('--tx', (endX - startX) + 'px');
+                orb.style.setProperty('--ty', (endY - startY) + 'px');
+                
+                // Random color from expanded palette
+                const color = colorPalette[Math.floor(Math.random() * colorPalette.length)];
+                orb.style.backgroundColor = color;
+                
+                // Animation
+                const duration = 4 + Math.random() * 4;
+                orb.style.animation = `float ${duration}s ease-in-out forwards`;
+                
+                container.appendChild(orb);
+                
+                // Remove after animation
+                setTimeout(() => {
+                    orb.remove();
+                }, duration * 1000);
+            }
+        }
+
+        // Create pulsing circles
+        function createPulsingCircles() {
+            const container = document.body;
+            const circleCount = 10;
+            
+            for (let i = 0; i < circleCount; i++) {
+                const circle = document.createElement('div');
+                circle.className = 'pulsing-circle';
+                
+                // Random position
+                const x = Math.random() * window.innerWidth;
+                const y = Math.random() * window.innerHeight;
+                
+                circle.style.left = x + 'px';
+                circle.style.top = y + 'px';
+                
+                // Random size
+                const size = 15 + Math.random() * 40;
+                circle.style.width = size + 'px';
+                circle.style.height = size + 'px';
+                
+                // Random color from expanded palette
+                const color = colorPalette[Math.floor(Math.random() * colorPalette.length)];
+                circle.style.borderColor = color;
+                
+                // Random animation delay
+                const delay = Math.random() * 2.5;
+                circle.style.animation = `pulse 1.8s ease-out ${delay}s forwards`;
+                
+                container.appendChild(circle);
+                
+                // Remove after animation
+                setTimeout(() => {
+                    circle.remove();
+                }, (1.8 + delay) * 1000);
+            }
+        }
+
+        // Interactive text effects
+        const congratsText = document.getElementById('congratsText');
+        
+        // Add rainbow animation on hover
+        congratsText.addEventListener('mouseover', function() {
+            congratsText.style.animation = 'rainbow 2s linear infinite';
+        });
+        
+        // Remove rainbow animation when not hovering
+        congratsText.addEventListener('mouseout', function() {
+            congratsText.style.animation = '';
+        });
+        
+        // Change text on click with typing effect
+        congratsText.addEventListener('click', function() {
+            const messages = [
+                'Congratulations!',
+                'Well Done!',
+                'Winner!',
+                'Amazing!',
+                'Bravo!',
+                'Excellent!',
+                'Perfect!',
+                'Outstanding!'
+            ];
+            
+            const currentText = congratsText.textContent;
+            let newText;
+            
+            do {
+                newText = messages[Math.floor(Math.random() * messages.length)];
+            } while (newText === currentText);
+            
+            // Add typing effect
+            congratsText.textContent = '';
+            congratsText.classList.add('typing-animation');
+            
+            let i = 0;
+            const typing = setInterval(() => {
+                if (i < newText.length) {
+                    congratsText.textContent += newText.charAt(i);
+                    i++;
+                } else {
+                    clearInterval(typing);
+                    congratsText.classList.remove('typing-animation');
+                }
+            }, 100);
+            
+            // Add animation effect (only scale now)
+            congratsText.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                congratsText.style.transform = 'scale(1)';
+            }, 300);
+        });
+
+        // Create sparkle effect on hover
+        congratsText.addEventListener('mouseover', function() {
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const sparkle = document.createElement('div');
+                    sparkle.style.position = 'absolute';
+                    sparkle.style.width = '8px';
+                    sparkle.style.height = '8px';
+                    sparkle.style.backgroundColor = colorPalette[Math.floor(Math.random() * colorPalette.length)];
+                    sparkle.style.borderRadius = '50%';
+                    sparkle.style.pointerEvents = 'none';
+                    sparkle.style.boxShadow = '0 0 10px white';
+                    
+                    const rect = congratsText.getBoundingClientRect();
+                    const x = rect.left + Math.random() * rect.width;
+                    const y = rect.top + Math.random() * rect.height;
+                    
+                    sparkle.style.left = x + 'px';
+                    sparkle.style.top = y + 'px';
+                    sparkle.style.opacity = '0';
+                    
+                    document.body.appendChild(sparkle);
+                    
+                    // Animate
+                    sparkle.animate([
+                        { transform: 'scale(0)', opacity: 1 },
+                        { transform: 'scale(1.5)', opacity: 0 }
+                    ], {
+                        duration: 1000,
+                        easing: 'ease-out'
+                    });
+                    
+                    // Remove after animation
+                    setTimeout(() => {
+                        sparkle.remove();
+                    }, 1000);
+                }, i * 50);
+            }
+        });
+
+        // Create initial effects
+        createWaveParticles();
+        createSpirals();
+        createShootingStars();
+        createFloatingOrbs();
+        createPulsingCircles();
+        
+        // Repeat effects at moderate frequency
+        setInterval(createWaveParticles, 2000); // Every 2 seconds
+        setInterval(createSpirals, 3500); // Every 3.5 seconds
+        setInterval(createShootingStars, 4000); // Every 4 seconds
+        setInterval(createFloatingOrbs, 3000); // Every 3 seconds
+        setInterval(createPulsingCircles, 2800); // Every 2.8 seconds
+
+        // Create special effects on container hover
+        document.querySelector('.image-container').addEventListener('mouseover', function() {
+            createShootingStars();
+        });
+    </script>
+</body>
+</html>
